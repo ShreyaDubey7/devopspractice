@@ -1,0 +1,22 @@
+version: "3"
+services:
+  node1:
+    build:
+      context: .
+      dockerfile: Dockerfile.node
+    container_name: node1
+    ports:
+      - "2222:22"
+
+  node2:
+    build:
+      context: .
+      dockerfile: Dockerfile.node
+    container_name: node2
+    ports:
+      - "2223:22"
+
+docker-compose up -d --build
+docker exec -i node1 bash -lc 'mkdir -p /root/.ssh && cat >> /root/.ssh/authorized_keys' < ./ansible_demo_key.pub
+docker exec node1 chmod 700 /root/.ssh && docker exec node1 chmod 600 /root/.ssh/authorized_keys
+ssh -i ./ansible_demo_key -p 2222 root@127.0.0.1 "python3 --version"
